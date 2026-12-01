@@ -1099,6 +1099,8 @@
       }, 720));
     }
 
+    // 微信 / iOS 上 click 有时来得慢，pointerup 先到就先拆信
+    env.addEventListener('pointerup', open);
     env.addEventListener('click', open);
     env.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }

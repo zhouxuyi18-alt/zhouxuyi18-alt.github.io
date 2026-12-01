@@ -39,6 +39,7 @@ html{
 
 body{
   position:fixed;
+  top:0; right:0; bottom:0; left:0;
   inset:0;
   overflow:hidden;
   overscroll-behavior:none;
@@ -52,7 +53,9 @@ button{ font-family:inherit; color:inherit; background:none; border:0; padding:0
 
 /* ---------- 背景 ---------- */
 #sky{
-  position:fixed; inset:0;
+  position:fixed;
+  top:0; right:0; bottom:0; left:0;
+  inset:0;
   width:100%; height:100%;
   z-index:0;
   display:block;
@@ -787,6 +790,18 @@ button{ font-family:inherit; color:inherit; background:none; border:0; padding:0
     animation-iteration-count:1 !important;
     transition-duration:.15s !important;
   }
+}
+
+/* ---------- 矮屏：保证「继续」按钮不出界 ---------- */
+@media (max-height:700px){
+  .meet-stage{ height:min(34vh,232px); }
+  .meet-reveal .line{ font-size:.96rem; line-height:1.85; margin-bottom:8px; }
+  .meet-reveal .line.small{ font-size:.86rem; }
+  .meet-reveal.is-on{ max-height:400px; }
+  .meet-reveal .btn{ margin-top:10px; padding:11px 26px; }
+  .scene--intro{ padding-top:calc(var(--safe-t) + 7vh); padding-bottom:calc(var(--safe-b) + 6vh); }
+  .intro-lines .line{ font-size:.94rem; line-height:2; }
+  .hero-star{ width:96px; height:96px; }
 }
 
 /* ---------- 小屏 ---------- */

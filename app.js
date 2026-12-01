@@ -1099,9 +1099,16 @@
       }, 720));
     }
 
-    // 微信 / iOS 上 click 有时来得慢，pointerup 先到就先拆信
+    // 微信 / iOS 上 click 有时来得慢或干脆不来，几个事件都挂上（open 内部幂等）
     env.addEventListener('pointerup', open);
+    env.addEventListener('touchend', open);
     env.addEventListener('click', open);
+    // 兜底：这一幕里点信封附近的任何位置都能拆开
+    document.getElementById('sc4').addEventListener('pointerup', function (e) {
+      if (opened) return;
+      if (e.target && e.target.closest && e.target.closest('#letter, .btn')) return;
+      open();
+    });
     env.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
     });

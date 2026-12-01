@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, viewport-fit=cover, user-scalable=no" />
+<meta name="format-detection" content="telephone=no,email=no,address=no" />
+<meta name="theme-color" content="#06070f" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="description" content="一封信，藏在星星里。" />
+<meta property="og:title" content="致小伊 · 一封藏在星星里的信" />
+<meta property="og:description" content="有些话打了很多遍又删掉，所以我把它藏进了一颗星星里。" />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2306070f'/%3E%3Cpath d='M32 8c2.6 17.4 12.6 27.4 30 30-17.4 2.6-27.4 12.6-30 30-2.6-17.4-12.6-27.4-30-30 17.4-2.6 27.4-12.6 30-30z' fill='%23f3cb8c'/%3E%3C/svg%3E" />
+<title>致小伊 · 一封藏在星星里的信</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="nebula" aria-hidden="true"></div>
+
+<button class="sound" id="soundBtn" type="button" aria-label="开启声音">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path class="spk" d="M4 9.5h3.2L12 5.4v13.2L7.2 14.5H4z" />
+    <path class="wave w1" d="M15.4 9.2a4 4 0 0 1 0 5.6" />
+    <path class="wave w2" d="M17.9 6.7a7.6 7.6 0 0 1 0 10.6" />
+    <path class="mute" d="M15 9.5l5 5M20 9.5l-5 5" />
+  </svg>
+</button>
+
+<main id="app">
+
+  <!-- 0 · 开屏 -->
+  <section class="scene scene--intro" id="sc0">
+    <div class="intro-top">
+      <p class="kick rv" data-d="1">给&nbsp;&nbsp;小伊</p>
+      <div class="intro-lines">
+        <p class="line rv" data-d="2">有些话，在输入框里打了很多遍</p>
+        <p class="line rv" data-d="3">又一个字一个字地删掉</p>
+        <p class="line rv" data-d="4">所以我把它，藏进了一颗星星里</p>
+      </div>
+    </div>
+
+    <button class="hero-star" id="heroStar" type="button" aria-label="点亮这颗星">
+      <span class="hero-star__halo"></span>
+      <span class="hero-star__orb"></span>
+      <svg class="hero-star__svg" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <radialGradient id="gStar" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="38%" stop-color="#fff2cd" />
+            <stop offset="100%" stop-color="#f3cb8c" />
+          </radialGradient>
+        </defs>
+        <path d="M50 1.5C54.2 29.8 70.2 45.8 98.5 50 70.2 54.2 54.2 70.2 50 98.5 45.8 70.2 29.8 54.2 1.5 50 29.8 45.8 45.8 29.8 50 1.5Z" fill="url(#gStar)" />
+      </svg>
+    </button>
+
+    <p class="hint hint--tap rv" data-d="5"><span class="breathe">轻触，点亮它</span></p>
+  </section>
+
+  <!-- 1 · 相遇 -->
+  <section class="scene scene--meet" id="sc1">
+    <p class="scene-cap rv" data-d="1">在很久很久以前，宇宙里有两颗星星</p>
+
+    <div class="meet-stage" id="meetStage">
+      <div class="mstar mstar--a" id="starA" data-role="a">
+        <span class="mstar__glow"></span><span class="mstar__core"></span>
+      </div>
+      <div class="mstar mstar--b" id="starB" data-role="b">
+        <span class="mstar__glow"></span><span class="mstar__core"></span>
+      </div>
+      <svg class="meet-svg" id="meetSvg" aria-hidden="true">
+        <defs>
+          <linearGradient id="gLink" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#f3cb8c" stop-opacity=".15" />
+            <stop offset="50%" stop-color="#fff6df" stop-opacity=".95" />
+            <stop offset="100%" stop-color="#ef9f9f" stop-opacity=".15" />
+          </linearGradient>
+          <filter id="fGlow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="1.6" result="b" />
+            <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+        </defs>
+        <line id="dragLine" stroke="#f3cb8c" stroke-width="1.4" stroke-dasharray="4 6" stroke-linecap="round" opacity="0" />
+        <line id="linkLine" stroke="url(#gLink)" stroke-width="2" stroke-linecap="round" filter="url(#fGlow)" opacity="0" />
+      </svg>
+      <div class="meet-pulse" id="meetPulse"></div>
+    </div>
+
+    <p class="hint" id="meetHint">从一颗星，拖向另一颗</p>
+
+    <div class="meet-reveal" id="meetReveal">
+      <p class="line">后来它们靠得越来越近</p>
+      <p class="line">近到，引力再也分不开</p>
+      <p class="line small">—— 像你和我</p>
+      <button class="btn" data-next="2" type="button">继续</button>
+    </div>
+  </section>
+
+  <!-- 2 · 感谢 -->
+  <section class="scene scene--thanks" id="sc2">
+    <p class="scene-cap rv" data-d="1">有些话，我想说得清楚一点</p>
+    <div class="deck" id="deck"></div>
+    <p class="hint" id="thanksHint">轻触卡片，把它翻过来</p>
+    <div class="scene-foot" id="thanksFoot" hidden>
+      <p class="line small">这些，还只是开头</p>
+      <button class="btn" data-next="3" type="button">继续</button>
+    </div>
+  </section>
+
+  <!-- 3 · 未来 -->
+  <section class="scene scene--tree" id="sc3">
+    <p class="scene-cap rv" data-d="1">以后的日子，我想和你一起种出来</p>
+
+    <div class="tree-stage" id="treeStage">
+      <canvas id="treeCanvas"></canvas>
+      <div class="wishes" id="wishes"></div>
+      <div class="wish-card" id="wishCard"></div>
+    </div>
+
+    <div class="water-wrap" id="waterWrap">
+      <button class="water-btn" id="waterBtn" type="button" aria-label="按住浇水">
+        <svg class="water-ring" viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="water-ring__bg" cx="50" cy="50" r="45" />
+          <circle class="water-ring__fg" id="waterRing" cx="50" cy="50" r="45" />
+        </svg>
+        <span class="water-drop" aria-hidden="true"></span>
+        <span class="water-label">按住</span>
+      </button>
+      <p class="hint" id="treeHint">按住它，浇一点水</p>
+    </div>
+
+    <div class="scene-foot" id="treeFoot" hidden>
+      <button class="btn" data-next="4" type="button">去读那封信</button>
+    </div>
+  </section>
+
+  <!-- 4 · 信 -->
+  <section class="scene scene--letter" id="sc4">
+    <div class="env-wrap" id="envWrap">
+      <svg class="env" viewBox="0 0 220 150" aria-hidden="true">
+        <defs>
+          <linearGradient id="gEnv" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2b2440" />
+            <stop offset="100%" stop-color="#171325" />
+          </linearGradient>
+          <linearGradient id="gFlap" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3d3358" />
+            <stop offset="100%" stop-color="#251e36" />
+          </linearGradient>
+        </defs>
+        <rect x="10" y="22" width="200" height="118" rx="9" fill="url(#gEnv)" stroke="rgba(243,203,140,.34)" stroke-width="1.2" />
+        <path d="M12 30 L110 94 L208 30" fill="none" stroke="rgba(243,203,140,.22)" stroke-width="1.2" />
+        <g class="env-flap" id="envFlap">
+          <path d="M10 26 L110 98 L210 26 L210 22 Q210 14 202 14 L18 14 Q10 14 10 22 Z" fill="url(#gFlap)" stroke="rgba(243,203,140,.34)" stroke-width="1.2" />
+        </g>
+        <circle cx="110" cy="88" r="16" fill="#e9a2a2" />
+        <path d="M110 97C101.5 90.6 95 85.6 95 79.6c0-4.1 3-6.8 6.8-6.8 2.3 0 4.4 1.1 5.6 2.9 1.2-1.8 3.3-2.9 5.6-2.9 3.8 0 6.8 2.7 6.8 6.8 0 6-6.5 11-15 17.4z" fill="#4a2130" />
+      </svg>
+      <p class="hint hint--env"><span class="breathe">轻触，拆开它</span></p>
+    </div>
+
+    <article class="letter" id="letter">
+      <div class="letter-paper">
+        <div class="letter-body" id="letterBody"></div>
+        <div class="letter-sign" id="letterSign">
+          <p class="sign-name">—— 我</p>
+          <p class="sign-date" id="signDate"></p>
+        </div>
+      </div>
+    </article>
+
+    <div class="scene-foot" id="letterFoot" hidden>
+      <button class="btn btn--ghost" id="replayBtn" type="button">再看一次</button>
+    </div>
+  </section>
+
+</main>
+
+<div id="flash" aria-hidden="true"></div>
+<div id="veil" aria-hidden="true"></div>
+<div id="burst" aria-hidden="true"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

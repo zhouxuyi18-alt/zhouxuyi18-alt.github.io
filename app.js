@@ -145,6 +145,12 @@
 
     function note(freq, dur, vol, type) {
       if (!ctx || !on) return;
+      try {
+        playNote(freq, dur, vol, type);
+      } catch (err) { /* 音频永远不该影响页面 */ }
+    }
+
+    function playNote(freq, dur, vol, type) {
       dur = dur || 1; vol = vol || 0.1;
       var o = ctx.createOscillator();
       var g = ctx.createGain();
@@ -1120,13 +1126,13 @@
     function open() {
       if (opened) return;
       opened = true;
-      env.classList.add('is-open');
-      Sound.whoosh();
 
-      // 关键：不排队等定时器，直接让 CSS 接手展开与逐段显字
+      // 关键：先改状态，再碰音频。任何一步都不允许挡住信展开。
+      env.classList.add('is-open');
       env.classList.add('is-gone');
       letter.classList.add('is-on');
-      Sound.chime(3);
+
+      try { Sound.whoosh(); Sound.chime(3); } catch (err) {}
 
       // 只有「点缀」动作交给定时器；它们失败也不影响信本身
       Later.after(signDelay * 1000, function () {

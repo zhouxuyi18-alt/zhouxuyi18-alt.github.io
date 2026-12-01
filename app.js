@@ -1105,36 +1105,17 @@
 
     $('#signDate').textContent = '写于一个想你的晚上';
 
-    function revealAll() {
-      var ps = $$('p', body);
-      ps.forEach(function (p, i) {
-        Later.after(380 + i * 230, function () {
-          p.classList.add('is-on');
-          if (i % 2 === 0) Sound.tap();
-        });
-      });
-
-      var end = 380 + ps.length * 230;
-
-      Later.after(end + 120, function () {
-        sign.classList.add('is-on');
-        Sound.warm();
-        Sky.heart();
-        var r = letter.getBoundingClientRect();
-        Sky.burst(r.left + r.width / 2, r.top + 40, 34, 170);
-      });
-
-      Later.after(end + 900, function () { foot.hidden = false; });
-    }
-
-    function revealNow() {
-      // 兜底：任何情况下都先让正文可见
-      if (letter.classList.contains('is-on')) return;
-      env.classList.add('is-gone');
-      letter.classList.add('is-on');
-      Sound.chime(3);
-      revealAll();
-    }
+    // 每段的出场时间点只决定 animation-delay，真正的动画交给 CSS，
+    // 这样即使 JS 定时器被微信节流，信也一定会按节奏出现。
+    var STEP = 0.36;
+    var BASE = 0.62;
+    var ps = $$('p', body);
+    ps.forEach(function (p, i) {
+      p.style.setProperty('--d', (BASE + i * STEP).toFixed(2) + 's');
+    });
+    var signDelay = BASE + ps.length * STEP + 0.35;
+    // 变量挂在场景上，信纸和底部按钮都能继承
+    document.getElementById('sc4').style.setProperty('--sign-d', signDelay.toFixed(2) + 's');
 
     function open() {
       if (opened) return;
@@ -1142,9 +1123,20 @@
       env.classList.add('is-open');
       Sound.whoosh();
 
-      Later.after(720, revealNow);
-      // 定时器万一被系统挂起，这条兜底保证信一定会展开
-      setTimeout(revealNow, 1600);
+      // 关键：不排队等定时器，直接让 CSS 接手展开与逐段显字
+      env.classList.add('is-gone');
+      letter.classList.add('is-on');
+      Sound.chime(3);
+
+      // 只有「点缀」动作交给定时器；它们失败也不影响信本身
+      Later.after(signDelay * 1000, function () {
+        Sound.warm();
+        Sky.heart();
+        var r = letter.getBoundingClientRect();
+        Sky.burst(r.left + r.width / 2, r.top + 40, 34, 170);
+      });
+      // 底部的「再看一次」由 CSS 动画自己出现，这里只补一个类方便无障碍状态
+      document.getElementById('sc4').classList.add('is-read');
     }
 
     // 微信 / iOS 上 click 有时来得慢或干脆不来，几个事件都挂上（open 内部幂等）

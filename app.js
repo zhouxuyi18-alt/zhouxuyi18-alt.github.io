@@ -45,6 +45,49 @@
   window.addEventListener('resize', setVH);
   window.addEventListener('orientationchange', function () { setTimeout(setVH, 260); });
 
+  /* ---------------- 定时器 ----------------
+     微信里动画密集时，setTimeout 可能被节流到几百毫秒甚至更久，
+     所以关键节奏（拆信、逐段显字）走 requestAnimationFrame 计时。 */
+  var Later = (function () {
+    var jobs = [];
+    var rafId = 0;
+    var running = false;
+
+    function tick(now) {
+      if (!jobs.length) { running = false; rafId = 0; return; }
+      rafId = requestAnimationFrame(tick);
+      for (var i = jobs.length - 1; i >= 0; i--) {
+        if (now >= jobs[i].at) {
+          var job = jobs.splice(i, 1)[0];
+          try { job.fn(); } catch (err) {}
+        }
+      }
+    }
+
+    function start() {
+      if (running) return;
+      running = true;
+      rafId = requestAnimationFrame(tick);
+    }
+
+    // 返回取消函数
+    function after(ms, fn) {
+      var job = { at: performance.now() + ms, fn: fn };
+      jobs.push(job);
+      start();
+      return function () {
+        var k = jobs.indexOf(job);
+        if (k >= 0) jobs.splice(k, 1);
+      };
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && jobs.length) start();
+    });
+
+    return { after: after };
+  })();
+
   /* ============================================================
      声音：环境垫音 + 互动音效
      ============================================================ */
@@ -466,7 +509,7 @@
       star.style.transform = 'scale(1.85)';
       star.style.opacity = '0';
 
-      setTimeout(function () { Scenes.go(1); }, 640);
+      Later.after(640, function () { Scenes.go(1); });
     }
 
     star.addEventListener('click', fire);
@@ -702,7 +745,7 @@
         el.style.opacity = '0';
         Sound.whoosh();
 
-        setTimeout(function () {
+        Later.after(640, function () {
           index += 1;
           busy = false;
           layout();
@@ -713,7 +756,7 @@
           } else {
             hint.textContent = '轻触卡片，把它翻过来';
           }
-        }, 640);
+        });
       });
     });
 
@@ -1055,7 +1098,6 @@
     var sign = $('#letterSign');
     var foot = $('#letterFoot');
     var opened = false;
-    var timers = [];
 
     body.innerHTML = LETTER.map(function (p) {
       return '<p class="' + p.cls + '">' + p.html + '</p>';
@@ -1066,23 +1108,32 @@
     function revealAll() {
       var ps = $$('p', body);
       ps.forEach(function (p, i) {
-        timers.push(setTimeout(function () {
+        Later.after(380 + i * 230, function () {
           p.classList.add('is-on');
           if (i % 2 === 0) Sound.tap();
-        }, 380 + i * 230));
+        });
       });
 
       var end = 380 + ps.length * 230;
 
-      timers.push(setTimeout(function () {
+      Later.after(end + 120, function () {
         sign.classList.add('is-on');
         Sound.warm();
         Sky.heart();
         var r = letter.getBoundingClientRect();
         Sky.burst(r.left + r.width / 2, r.top + 40, 34, 170);
-      }, end + 120));
+      });
 
-      timers.push(setTimeout(function () { foot.hidden = false; }, end + 900));
+      Later.after(end + 900, function () { foot.hidden = false; });
+    }
+
+    function revealNow() {
+      // 兜底：任何情况下都先让正文可见
+      if (letter.classList.contains('is-on')) return;
+      env.classList.add('is-gone');
+      letter.classList.add('is-on');
+      Sound.chime(3);
+      revealAll();
     }
 
     function open() {
@@ -1091,12 +1142,9 @@
       env.classList.add('is-open');
       Sound.whoosh();
 
-      timers.push(setTimeout(function () {
-        env.classList.add('is-gone');
-        letter.classList.add('is-on');
-        Sound.chime(3);
-        revealAll();
-      }, 720));
+      Later.after(720, revealNow);
+      // 定时器万一被系统挂起，这条兜底保证信一定会展开
+      setTimeout(revealNow, 1600);
     }
 
     // 微信 / iOS 上 click 有时来得慢或干脆不来，几个事件都挂上（open 内部幂等）
